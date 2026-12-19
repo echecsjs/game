@@ -12,17 +12,17 @@ interface HistoryEntry {
 }
 
 /**
- * A mutable chess game with legal move generation, undo/redo, and
- * game-state detection.
- *
- * @example
- * ```typescript
- * const game = new Game();
- * game.move({ from: 'e2', to: 'e4' });
- * game.move({ from: 'e7', to: 'e5' });
- * game.moves('d1'); // legal queen moves
- * ```
- */
+A mutable chess game with legal move generation, undo/redo, and
+game-state detection.
+
+@example
+```typescript
+const game = new Game();
+game.move({ from: 'e2', to: 'e4' });
+game.move({ from: 'e7', to: 'e5' });
+game.moves('d1'); // legal queen moves
+```
+*/
 export class Game {
   #cache: { inCheck: boolean; moves: Move[] } | undefined = undefined;
   #future: HistoryEntry[] = [];
@@ -31,14 +31,14 @@ export class Game {
   #positionHistory: string[] = [];
 
   /**
-   * Creates a new game. Defaults to the standard starting position.
-   *
-   * @example
-   * ```typescript
-   * const game = new Game();                     // starting position
-   * const game = new Game(customPosition);        // from a Position
-   * ```
-   */
+  Creates a new game. Defaults to the standard starting position.
+  
+  @example
+  ```typescript
+  const game = new Game();                     // starting position
+  const game = new Game(customPosition);        // from a Position
+  ```
+  */
   constructor(position?: Position) {
     this.#position = position ?? new Position({ board: STARTING_POSITION });
     this.#positionHistory = [this.#position.hash];
@@ -89,16 +89,16 @@ export class Game {
   }
 
   /**
-   * Returns the board as an 8x8 array of `Piece | undefined`, indexed
-   * `[rank][file]` with `board()[0]` = rank 1 (a1-h1) and `board()[7]`
-   * = rank 8.
-   *
-   * @example
-   * ```typescript
-   * const game = new Game();
-   * game.board()[0]?.[4]; // { color: 'white', type: 'king' } (e1)
-   * ```
-   */
+  Returns the board as an 8x8 array of `Piece | undefined`, indexed
+  `[rank][file]` with `board()[0]` = rank 1 (a1-h1) and `board()[7]`
+  = rank 8.
+  
+  @example
+  ```typescript
+  const game = new Game();
+  game.board()[0]?.[4]; // { color: 'white', type: 'king' } (e1)
+  ```
+  */
   board(): (Piece | undefined)[][] {
     const result: (Piece | undefined)[][] = [];
     // rank 0 → rank 1 (a1-h1), rank 7 → rank 8 (a8-h8) — matches original API
@@ -115,24 +115,24 @@ export class Game {
   }
 
   /**
-   * Returns the piece on the given square, or `undefined` if the square
-   * is empty.
-   *
-   * @example
-   * ```typescript
-   * const game = new Game();
-   * game.get('e1'); // { color: 'white', type: 'king' }
-   * game.get('e4'); // undefined
-   * ```
-   */
+  Returns the piece on the given square, or `undefined` if the square
+  is empty.
+  
+  @example
+  ```typescript
+  const game = new Game();
+  game.get('e1'); // { color: 'white', type: 'king' }
+  game.get('e4'); // undefined
+  ```
+  */
   get(square: Square): Piece | undefined {
     return this.#position.at(square);
   }
 
   /**
-   * Returns the list of moves played so far. Undone moves are not
-   * included.
-   */
+  Returns the list of moves played so far. Undone moves are not
+  included.
+  */
   history(): Move[] {
     return this.#past.map((entry) => entry.move);
   }
@@ -152,9 +152,9 @@ export class Game {
   }
 
   /**
-   * Returns `true` if the position is a draw by any of: 50-move rule,
-   * insufficient material, stalemate, or threefold repetition.
-   */
+  Returns `true` if the position is a draw by any of: 50-move rule,
+  insufficient material, stalemate, or threefold repetition.
+  */
   isDraw(): boolean {
     return isDraw(
       this.#position,
@@ -171,29 +171,29 @@ export class Game {
   }
 
   /**
-   * Returns `true` if the active color has no legal moves and is not in
-   * check.
-   */
+  Returns `true` if the active color has no legal moves and is not in
+  check.
+  */
   isStalemate(): boolean {
     return isStalemate(this.#position, this.#cachedState.moves);
   }
 
   /**
-   * Applies a move and returns a {@link Movement} array describing all board changes.
-   * Clears the redo stack.
-   *
-   * @throws Error if the move is illegal, with a descriptive message
-   * explaining why.
-   *
-   * @example
-   * ```typescript
-   * const game = new Game();
-   * game.move({ from: 'e2', to: 'e4' });
-   * game.move({ from: 'e7', to: 'e5' });
-   * // promotion
-   * game.move({ from: 'e7', to: 'e8', promotion: 'queen' });
-   * ```
-   */
+  Applies a move and returns a {@link Movement} array describing all board changes.
+  Clears the redo stack.
+  
+  @throws Error if the move is illegal, with a descriptive message
+  explaining why.
+  
+  @example
+  ```typescript
+  const game = new Game();
+  game.move({ from: 'e2', to: 'e4' });
+  game.move({ from: 'e7', to: 'e5' });
+  // promotion
+  game.move({ from: 'e7', to: 'e8', promotion: 'queen' });
+  ```
+  */
   move(input: Move): Movement[] {
     const legalFromSquare = this.#cachedState.moves.filter(
       (mv) => mv.from === input.from,
@@ -221,16 +221,16 @@ export class Game {
   }
 
   /**
-   * Returns all legal moves for the active color. If a square is given,
-   * returns only the legal moves for the piece on that square.
-   *
-   * @example
-   * ```typescript
-   * const game = new Game();
-   * game.moves();     // all 20 legal opening moves
-   * game.moves('e2'); // [{ from: 'e2', to: 'e3' }, { from: 'e2', to: 'e4' }]
-   * ```
-   */
+  Returns all legal moves for the active color. If a square is given,
+  returns only the legal moves for the piece on that square.
+  
+  @example
+  ```typescript
+  const game = new Game();
+  game.moves();     // all 20 legal opening moves
+  game.moves('e2'); // [{ from: 'e2', to: 'e3' }, { from: 'e2', to: 'e4' }]
+  ```
+  */
   moves(square?: Square): Move[] {
     return square === undefined
       ? this.#cachedState.moves
@@ -245,12 +245,12 @@ export class Game {
   }
 
   /**
-   * Steps forward one move after an {@link undo}. No-op if there is
-   * nothing to redo.
-   *
-   * @remarks The redo stack is cleared whenever a new {@link move} is
-   * made.
-   */
+  Steps forward one move after an {@link undo}. No-op if there is
+  nothing to redo.
+  
+  @remarks The redo stack is cleared whenever a new {@link move} is
+  made.
+  */
   redo(): Movement[] | undefined {
     const entry = this.#future.pop();
     if (entry === undefined) {
